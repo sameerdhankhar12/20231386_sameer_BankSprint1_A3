@@ -50,6 +50,11 @@ namespace BankSprint1
             transactionHistory.Add($"Withdrawal of ${amount:F2} successful. New balance: ${balance:F2}");
         }
 
+        public virtual void Withdraw(double amount, BankStaff initiatedBy)
+        {
+            Withdraw(amount);
+        }
+
         public abstract void CalculateInterest();
 
         public string GetAccountInfo()
@@ -68,6 +73,21 @@ namespace BankSprint1
         protected void AddTransactionStatus(string status)
         {
             transactionHistory.Add(status);
+        }
+
+        protected double ApplyStaffFeeDiscount(double fee, BankStaff initiatedBy)
+        {
+            if (fee < 0)
+            {
+                throw new BankingException("Transaction fee cannot be negative.");
+            }
+
+            if (initiatedBy == null)
+            {
+                return fee;
+            }
+
+            return initiatedBy.ApplyStaffDiscount(fee);
         }
 
         public void RemoveInitialCreatedStatus()

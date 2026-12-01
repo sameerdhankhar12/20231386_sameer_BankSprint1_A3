@@ -18,6 +18,11 @@ namespace BankSprint1
 
         public override void Withdraw(double amount)
         {
+            Withdraw(amount, null);
+        }
+
+        public override void Withdraw(double amount, BankStaff initiatedBy)
+        {
             if (amount <= 0)
             {
                 throw new BankingException("Withdrawal failed: amount must be positive.");
@@ -25,9 +30,10 @@ namespace BankSprint1
 
             if (amount > Balance)
             {
-                Balance -= failedTransactionFee;
-                AddTransactionStatus($"Withdrawal failed: insufficient funds. Fee of ${failedTransactionFee:F2} charged.");
-                throw new BankingException($"Withdrawal failed: insufficient funds. A fee of ${failedTransactionFee:F2} has been charged.");
+                double feeToCharge = ApplyStaffFeeDiscount(failedTransactionFee, initiatedBy);
+                Balance -= feeToCharge;
+                AddTransactionStatus($"Withdrawal failed: insufficient funds. Fee of ${feeToCharge:F2} charged.");
+                throw new BankingException($"Withdrawal failed: insufficient funds. A fee of ${feeToCharge:F2} has been charged.");
             }
 
             Balance -= amount;

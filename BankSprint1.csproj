@@ -69,7 +69,10 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
+    <None Include=".github\copilot-instructions.md" />
     <None Include="App.config" />
+    <None Include="Features\FailedTransactionFees.feature" />
+    <None Include="Features\Transfers.feature" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

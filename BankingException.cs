@@ -8,5 +8,10 @@ namespace BankSprint1
             : base(message)
         {
         }
+
+        public BankingException(string message, Exception innerException)
+            : base(message, innerException)
+        {
+        }
     }
 }

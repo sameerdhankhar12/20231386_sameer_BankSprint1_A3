@@ -24,10 +24,19 @@ namespace BankSprint1
 
         public void AddAccount(Account acc)
         {
+            if (acc == null)
+            {
+                throw new BankingException("Account cannot be null.");
+            }
             accounts.Add(acc);
         }
 
         public List<Account> GetAccounts() => accounts;
+
+        public Account GetAccountById(int accountId)
+        {
+            return accounts.Find(account => account.AccountId == accountId);
+        }
 
 
         public void UpdateDetails(string newName, string newContact)
