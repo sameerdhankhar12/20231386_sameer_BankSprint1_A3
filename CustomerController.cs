@@ -75,6 +75,55 @@ namespace BankSprint1
             return customers.Remove(customer);
         }
 
+        public List<Account> GetAccountsForCustomer(int customerNumber)
+        {
+            Customer customer = GetCustomerByNumber(customerNumber);
+            if (customer == null)
+            {
+                throw new BankingException("Customer not found.");
+            }
+
+            return new List<Account>(customer.GetAccounts());
+        }
+
+        public void AddAccountToCustomer(int customerNumber, Account account)
+        {
+            if (account == null)
+            {
+                throw new BankingException("Account cannot be null.");
+            }
+
+            Customer customer = GetCustomerByNumber(customerNumber);
+            if (customer == null)
+            {
+                throw new BankingException("Customer not found.");
+            }
+
+            if (customer.GetAccountById(account.AccountId) != null)
+            {
+                throw new BankingException("An account with this ID already exists for the selected customer.");
+            }
+
+            customer.AddAccount(account);
+        }
+
+        public bool DeleteAccountFromCustomer(int customerNumber, int accountId)
+        {
+            Customer customer = GetCustomerByNumber(customerNumber);
+            if (customer == null)
+            {
+                throw new BankingException("Customer not found.");
+            }
+
+            Account account = customer.GetAccountById(accountId);
+            if (account == null)
+            {
+                return false;
+            }
+
+            return customer.Accounts.Remove(account);
+        }
+
         public void TransferBetweenCustomerAccounts(
             int customerNumber,
             int sourceAccountId,
