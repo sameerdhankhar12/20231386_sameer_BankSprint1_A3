@@ -1,0 +1,14 @@
+.vs/
+
+# Build output folders
+bin/
+obj/
+Build/
+Debug/
+Release/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
