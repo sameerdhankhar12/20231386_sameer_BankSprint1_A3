@@ -1,0 +1,240 @@
+@startuml
+' IT7742 Assessment 3 - BankSprint1 Class Diagram
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide empty members
+
+package "Domain" {
+  class Customer {
+	- customerNumber : int
+	- name : string
+	- contactDetails : string
+	- accounts : List<Account>
+	+ CustomerNumber : int
+	+ Name : string
+	+ ContactDetails : string
+	+ Accounts : List<Account>
+	+ Customer(number:int, name:string, contact:string)
+	+ AddAccount(acc:Account) : void
+	+ GetAccounts() : List<Account>
+	+ GetAccountById(accountId:int) : Account
+	+ UpdateDetails(newName:string, newContact:string) : void
+  }
+
+  class BankStaff {
+	+ BankStaff(number:int, name:string, contact:string)
+	+ ApplyStaffDiscount(fee:double) : double
+  }
+
+  abstract class Account {
+	- accountId : int
+	- accountName : string
+	- balance : double
+	- transactionHistory : List<string>
+	+ AccountId : int
+	+ AccountName : string
+	+ Balance : double
+	+ Account(id:int, name:string, initialBalance:double)
+	+ Deposit(amount:double) : void
+	+ Withdraw(amount:double) : void
+	+ Withdraw(amount:double, initiatedBy:BankStaff) : void
+	+ CalculateInterest() : void
+	+ GetAccountInfo() : string
+	+ GetAllTransactionStatus() : string
+	+ RemoveInitialCreatedStatus() : void
+	# AddTransactionStatus(status:string) : void
+	# ApplyStaffFeeDiscount(fee:double, initiatedBy:BankStaff) : double
+  }
+
+  class EverydayAccount {
+	+ EverydayAccount(id:int, name:string, initialBalance:double)
+	+ Withdraw(amount:double) : void
+	+ CalculateInterest() : void
+  }
+
+  class InvestmentAccount {
+	- interestRate : double
+	- failedTransactionFee : double
+	+ InterestRate : double
+	+ FailedTransactionFee : double
+	+ InvestmentAccount(id:int, name:string, initialBalance:double, rate:double, fee:double)
+	+ Withdraw(amount:double) : void
+	+ Withdraw(amount:double, initiatedBy:BankStaff) : void
+	+ CalculateInterest() : void
+  }
+
+  class OmniAccount {
+	- interestRate : double
+	- overdraftLimit : double
+	- failedTransactionFee : double
+	+ InterestRate : double
+	+ OverdraftLimit : double
+	+ FailedTransactionFee : double
+	+ OmniAccount(id:int, name:string, initialBalance:double, rate:double, overdraft:double, fee:double)
+	+ Withdraw(amount:double) : void
+	+ Withdraw(amount:double, initiatedBy:BankStaff) : void
+	+ CalculateInterest() : void
+  }
+
+  class BankingException {
+	+ BankingException(message:string)
+	+ BankingException(message:string, innerException:Exception)
+  }
+}
+
+package "Controller" {
+  class CustomerController {
+	- customers : List<Customer>
+	+ CustomerController()
+	+ HasCustomers() : bool
+	+ AddCustomer(customer:Customer) : void
+	+ GetAllCustomers() : List<Customer>
+	+ GetCustomerByNumber(number:int) : Customer
+	+ UpdateCustomer(number:int, newName:string, newContact:string) : bool
+	+ DeleteCustomer(number:int) : bool
+	+ GetAccountsForCustomer(customerNumber:int) : List<Account>
+	+ AddAccountToCustomer(customerNumber:int, account:Account) : void
+	+ DeleteAccountFromCustomer(customerNumber:int, accountId:int) : bool
+	+ TransferBetweenCustomerAccounts(customerNumber:int, sourceAccountId:int, targetAccountId:int, amount:double) : void
+	+ TransferBetweenCustomerAccounts(customerNumber:int, sourceAccountId:int, targetAccountId:int, amount:double, initiatedBy:BankStaff) : void
+	+ ExportCustomerSnapshots() : List<CustomerSnapshot>
+	+ ReplaceCustomersFromSnapshots(snapshots:List<CustomerSnapshot>) : void
+	- WasWithdrawalSuccessful(balanceBefore:double, balanceAfter:double, amount:double) : bool
+  }
+}
+
+package "UI (WinForms)" {
+  class Form1 {
+	- currentCustomer : Customer
+	- accountList : List<Account>
+	- selectedAccount : Account
+	- customerController : CustomerController
+	+ Form1()
+	+ Form1(controller:CustomerController)
+  }
+
+  class CustomerForm {
+	- controller : CustomerController
+	- selectedCustomer : Customer
+	+ CustomerForm(controller:CustomerController)
+  }
+
+  class TransferForm {
+	- controller : CustomerController
+	+ TransferForm(controller:CustomerController)
+  }
+}
+
+package "Persistence" {
+  interface IBankDataStore {
+	+ DataFilePath : string
+	+ LoadCustomers() : BankDataLoadResult
+	+ SaveCustomers(customers:List<CustomerSnapshot>) : void
+  }
+
+  class JsonBankDataStore {
+	- serializerSettings : JsonSerializerSettings
+	+ DataFilePath : string
+	+ JsonBankDataStore(dataFilePath:string)
+	+ LoadCustomers() : BankDataLoadResult
+	+ SaveCustomers(customers:List<CustomerSnapshot>) : void
+	- CreateCorruptionBackup() : string
+  }
+
+  enum BankDataLoadStatus {
+	Success
+	MissingFile
+	CorruptedFileRecovered
+	Failed
+  }
+
+  class BankDataLoadResult {
+	+ Status : BankDataLoadStatus
+	+ Customers : List<CustomerSnapshot>
+	+ Message : string
+	+ CorruptedBackupPath : string
+	+ IsLoadUsable : bool
+  }
+
+  class BankDataFilePaths {
+	+ GetDefaultDataFilePath() : string
+  }
+
+  class CustomerSnapshotMapper {
+	+ ToSnapshots(customers:IEnumerable<Customer>) : List<CustomerSnapshot>
+	+ ToCustomers(snapshots:IEnumerable<CustomerSnapshot>) : List<Customer>
+	- CreateAccount(snapshot:AccountSnapshot) : Account
+  }
+
+  class CustomerSnapshot {
+	+ CustomerNumber : int
+	+ Name : string
+	+ ContactDetails : string
+	+ Accounts : List<AccountSnapshot>
+	+ IsValidBasic() : bool
+  }
+
+  class AccountSnapshot {
+	+ AccountType : string
+	+ AccountId : int
+	+ AccountName : string
+	+ Balance : double
+	+ InterestRate : double?
+	+ OverdraftLimit : double?
+	+ FailedTransactionFee : double?
+	+ IsValidBasic() : bool
+	+ NormalizeType() : string
+  }
+}
+
+package "Application" {
+  class Program {
+	+ Main() : void
+  }
+}
+
+' Inheritance / realization
+BankStaff --|> Customer
+EverydayAccount --|> Account
+InvestmentAccount --|> Account
+OmniAccount --|> Account
+BankingException --|> Exception
+JsonBankDataStore ..|> IBankDataStore
+
+' Required multiplicity
+Customer "1" *-- "0..*" Account : accounts
+
+' Other important associations/dependencies
+CustomerController "1" o-- "0..*" Customer : customers
+CustomerController ..> Account : manages/uses
+CustomerController ..> BankStaff : optional initiator
+CustomerController ..> CustomerSnapshotMapper : maps
+CustomerController ..> CustomerSnapshot : import/export
+
+Form1 --> CustomerController : uses
+CustomerForm --> CustomerController : uses
+TransferForm --> CustomerController : uses
+Form1 ..> CustomerForm : opens
+Form1 ..> TransferForm : opens
+
+Program ..> CustomerController : creates
+Program ..> JsonBankDataStore : creates
+Program ..> BankDataFilePaths : gets path
+Program ..> Form1 : starts UI
+
+BankDataLoadResult --> BankDataLoadStatus
+BankDataLoadResult "1" o-- "0..*" CustomerSnapshot : customers
+CustomerSnapshot "1" o-- "0..*" AccountSnapshot : accounts
+
+CustomerSnapshotMapper ..> Customer
+CustomerSnapshotMapper ..> Account
+CustomerSnapshotMapper ..> EverydayAccount
+CustomerSnapshotMapper ..> InvestmentAccount
+CustomerSnapshotMapper ..> OmniAccount
+CustomerSnapshotMapper ..> CustomerSnapshot
+CustomerSnapshotMapper ..> AccountSnapshot
+
+JsonBankDataStore ..> CustomerSnapshot
+JsonBankDataStore ..> BankDataLoadResult
+
+@enduml

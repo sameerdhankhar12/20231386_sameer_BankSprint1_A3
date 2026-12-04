@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace BankSprint1
@@ -9,18 +10,27 @@ namespace BankSprint1
         private Customer currentCustomer;
         private List<Account> accountList;
         private Account selectedAccount;
-        private readonly CustomerController customerController =
-    new CustomerController();
+        private readonly CustomerController customerController;
 
         public Form1()
+            : this(new CustomerController())
         {
-            InitializeComponent();
+        }
 
+        public Form1(CustomerController controller)
+        {
+            this.customerController = controller ?? throw new ArgumentNullException(nameof(controller));
+
+            InitializeComponent();
+            ApplyBranding();
+
+            this.cmbCustomers.SelectedIndexChanged += new EventHandler(cmbCustomers_SelectedIndexChanged);
             this.cmbAccounts.SelectedIndexChanged += new EventHandler(cmbAccounts_SelectedIndexChanged);
             this.btnDeposit.Click += new EventHandler(btnDeposit_Click);
             this.btnWithdraw.Click += new EventHandler(btnWithdraw_Click);
             this.btnInterest.Click += new EventHandler(btnInterest_Click);
             this.btnCustomerManagement.Click += new EventHandler(btnCustomerManagement_Click);
+            this.btnTransfer.Click += new EventHandler(btnTransfer_Click);
 
             InitializeBankData();
         }
@@ -107,33 +117,161 @@ namespace BankSprint1
         {
             var form = new CustomerForm(this.customerController);
             form.ShowDialog();
+            RefreshDashboardCustomerContext();
+        }
+
+        private void btnTransfer_Click(object sender, EventArgs e)
+        {
+            var form = new TransferForm(this.customerController);
+            form.ShowDialog();
+            RefreshDashboardCustomerContext();
         }
 
         private void InitializeBankData()
         {
+            if (!customerController.HasCustomers())
+            {
+                SeedDefaultCustomers();
+            }
+
+            List<Customer> allCustomers = customerController.GetAllCustomers();
+            if (allCustomers.Count > 0)
+            {
+                currentCustomer = allCustomers[0];
+                LoadCustomersIntoDashboard(currentCustomer.CustomerNumber);
+                return;
+            }
+
+            LoadCustomersIntoDashboard(0);
+        }
+
+        private void SeedDefaultCustomers()
+        {
             currentCustomer = new Customer(1001, "John Doe", "john@example.com");
+            Customer secondCustomer = new Customer(1002, "Jane Smith", "jane@example.com");
 
             EverydayAccount everyday = new EverydayAccount(101, "Everyday", 500.00);
             InvestmentAccount investment = new InvestmentAccount(102, "Investment", 2000.00, 0.05, 10.00);
             OmniAccount omni = new OmniAccount(103, "Omni", 1500.00, 0.03, 500.00, 15.00);
 
+            EverydayAccount secondEveryday = new EverydayAccount(201, "Everyday", 800.00);
+            OmniAccount secondOmni = new OmniAccount(202, "Omni", 1200.00, 0.03, 300.00, 12.00);
+
             currentCustomer.AddAccount(everyday);
             currentCustomer.AddAccount(investment);
             currentCustomer.AddAccount(omni);
+
+            secondCustomer.AddAccount(secondEveryday);
+            secondCustomer.AddAccount(secondOmni);
+
+            customerController.AddCustomer(currentCustomer);
+            customerController.AddCustomer(secondCustomer);
 
             // Remove initial creation status so UI starts empty
             everyday.RemoveInitialCreatedStatus();
             investment.RemoveInitialCreatedStatus();
             omni.RemoveInitialCreatedStatus();
+            secondEveryday.RemoveInitialCreatedStatus();
+            secondOmni.RemoveInitialCreatedStatus();
+        }
+
+        private void RefreshDashboardCustomerContext()
+        {
+            int selectedCustomerNumber = GetSelectedCustomerNumber();
+            LoadCustomersIntoDashboard(selectedCustomerNumber);
+        }
+
+        private int GetSelectedCustomerNumber()
+        {
+            if (cmbCustomers.SelectedItem is CustomerComboItem selected)
+            {
+                return selected.CustomerNumber;
+            }
+
+            return currentCustomer?.CustomerNumber ?? 0;
+        }
+
+        private void LoadCustomersIntoDashboard(int preferredCustomerNumber)
+        {
+            List<Customer> allCustomers = customerController.GetAllCustomers();
+            var items = allCustomers
+                .Select(customer => new CustomerComboItem(customer.CustomerNumber, $"{customer.CustomerNumber} - {customer.Name}"))
+                .ToList();
+
+            cmbCustomers.DataSource = null;
+            cmbCustomers.DataSource = items;
+            cmbCustomers.DisplayMember = nameof(CustomerComboItem.Display);
+            cmbCustomers.ValueMember = nameof(CustomerComboItem.CustomerNumber);
+
+            if (items.Count == 0)
+            {
+                currentCustomer = null;
+                accountList = new List<Account>();
+                cmbAccounts.DataSource = null;
+                selectedAccount = null;
+                lblCustomerSummary.Text = "No customer data available.";
+                lblBalance.Text = "Balance: $0.00";
+                txtStatus.Text = "No customer data available.";
+                listHistory.Items.Clear();
+                return;
+            }
+
+            int selectedIndex = items.FindIndex(item => item.CustomerNumber == preferredCustomerNumber);
+            if (selectedIndex < 0)
+            {
+                selectedIndex = 0;
+            }
+
+            cmbCustomers.SelectedIndex = selectedIndex;
+            currentCustomer = customerController.GetCustomerByNumber(items[selectedIndex].CustomerNumber);
+            BindAccountsForCurrentCustomer();
+            UpdateCustomerSummary();
+        }
+
+        private void BindAccountsForCurrentCustomer()
+        {
+            if (currentCustomer == null)
+            {
+                cmbAccounts.DataSource = null;
+                selectedAccount = null;
+                lblBalance.Text = "Balance: $0.00";
+                txtStatus.Text = "No customer selected.";
+                listHistory.Items.Clear();
+                return;
+            }
 
             accountList = currentCustomer.GetAccounts();
-
+            cmbAccounts.DataSource = null;
             cmbAccounts.DataSource = accountList;
             cmbAccounts.DisplayMember = "AccountName";
             cmbAccounts.ValueMember = "AccountId";
 
             if (cmbAccounts.Items.Count > 0)
+            {
                 cmbAccounts.SelectedIndex = 0;
+                selectedAccount = cmbAccounts.SelectedItem as Account;
+                UpdateUI();
+            }
+            else
+            {
+                selectedAccount = null;
+                lblBalance.Text = "Balance: $0.00";
+                txtStatus.Text = "No accounts available for selected customer.";
+                listHistory.Items.Clear();
+            }
+        }
+
+        private void cmbCustomers_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            int customerNumber = GetSelectedCustomerNumber();
+            if (customerNumber <= 0)
+            {
+                return;
+            }
+
+            currentCustomer = customerController.GetCustomerByNumber(customerNumber);
+            BindAccountsForCurrentCustomer();
+            UpdateCustomerSummary();
         }
 
         private void cmbAccounts_SelectedIndexChanged(object sender, EventArgs e)
@@ -190,6 +328,14 @@ namespace BankSprint1
 
         private void UpdateUI()
         {
+            if (selectedAccount == null)
+            {
+                lblBalance.Text = "Balance: $0.00";
+                txtStatus.Text = "No account selected.";
+                listHistory.Items.Clear();
+                return;
+            }
+
             lblBalance.Text = $"Balance: ${selectedAccount.Balance:F2}";
 
             string fullHistory = selectedAccount.GetAllTransactionStatus();
@@ -205,6 +351,7 @@ namespace BankSprint1
             }
 
             RefreshHistory(fullHistory);
+            UpdateCustomerSummary();
         }
 
         private void RefreshHistory(string fullHistory)
@@ -216,6 +363,36 @@ namespace BankSprint1
                 if (!string.IsNullOrWhiteSpace(line))
                     listHistory.Items.Add(line);
             }
+        }
+
+        private void UpdateCustomerSummary()
+        {
+            if (currentCustomer == null)
+            {
+                lblCustomerSummary.Text = "No customer selected.";
+                return;
+            }
+
+            int accountCount = currentCustomer.GetAccounts().Count;
+            lblCustomerSummary.Text =
+                $"Customer #{currentCustomer.CustomerNumber} | {currentCustomer.Name} | {currentCustomer.ContactDetails} | Accounts: {accountCount}";
+        }
+
+        private class CustomerComboItem
+        {
+            public CustomerComboItem(int customerNumber, string display)
+            {
+                CustomerNumber = customerNumber;
+                Display = display;
+            }
+
+            public int CustomerNumber { get; }
+            public string Display { get; }
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }
