@@ -61,7 +61,7 @@ namespace BankSprint1
             this.lblCustomer.AutoSize = true;
             this.lblCustomer.Location = new System.Drawing.Point(30, 23);
             this.lblCustomer.Name = "lblCustomer";
-            this.lblCustomer.Size = new System.Drawing.Size(116, 16);
+            this.lblCustomer.Size = new System.Drawing.Size(108, 16);
             this.lblCustomer.TabIndex = 14;
             this.lblCustomer.Text = "Select Customer:";
             // 
@@ -97,7 +97,7 @@ namespace BankSprint1
             this.lblBalance.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblBalance.Location = new System.Drawing.Point(150, 180);
             this.lblBalance.Name = "lblBalance";
-            this.lblBalance.Size = new System.Drawing.Size(125, 20);
+            this.lblBalance.Size = new System.Drawing.Size(134, 20);
             this.lblBalance.TabIndex = 2;
             this.lblBalance.Text = "Balance: $0.00";
             // 
@@ -122,27 +122,27 @@ namespace BankSprint1
             // 
             // btnDeposit
             // 
-            this.btnDeposit.Location = new System.Drawing.Point(320, 138);
+            this.btnDeposit.Location = new System.Drawing.Point(310, 138);
             this.btnDeposit.Name = "btnDeposit";
-            this.btnDeposit.Size = new System.Drawing.Size(80, 25);
+            this.btnDeposit.Size = new System.Drawing.Size(78, 28);
             this.btnDeposit.TabIndex = 5;
             this.btnDeposit.Text = "Deposit";
             this.btnDeposit.UseVisualStyleBackColor = true;
             // 
             // btnWithdraw
             // 
-            this.btnWithdraw.Location = new System.Drawing.Point(410, 138);
+            this.btnWithdraw.Location = new System.Drawing.Point(393, 138);
             this.btnWithdraw.Name = "btnWithdraw";
-            this.btnWithdraw.Size = new System.Drawing.Size(80, 25);
+            this.btnWithdraw.Size = new System.Drawing.Size(78, 28);
             this.btnWithdraw.TabIndex = 6;
             this.btnWithdraw.Text = "Withdraw";
             this.btnWithdraw.UseVisualStyleBackColor = true;
             // 
             // btnInterest
             // 
-            this.btnInterest.Location = new System.Drawing.Point(500, 138);
+            this.btnInterest.Location = new System.Drawing.Point(476, 138);
             this.btnInterest.Name = "btnInterest";
-            this.btnInterest.Size = new System.Drawing.Size(100, 25);
+            this.btnInterest.Size = new System.Drawing.Size(105, 28);
             this.btnInterest.TabIndex = 7;
             this.btnInterest.Text = "Apply Interest";
             this.btnInterest.UseVisualStyleBackColor = true;
@@ -158,9 +158,9 @@ namespace BankSprint1
             // 
             // btnTransfer
             // 
-            this.btnTransfer.Location = new System.Drawing.Point(560, 138);
+            this.btnTransfer.Location = new System.Drawing.Point(586, 138);
             this.btnTransfer.Name = "btnTransfer";
-            this.btnTransfer.Size = new System.Drawing.Size(120, 25);
+            this.btnTransfer.Size = new System.Drawing.Size(125, 28);
             this.btnTransfer.TabIndex = 13;
             this.btnTransfer.Text = "Transfer Funds";
             this.btnTransfer.UseVisualStyleBackColor = true;
@@ -170,7 +170,7 @@ namespace BankSprint1
             this.label1.AutoSize = true;
             this.label1.Location = new System.Drawing.Point(30, 103);
             this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(105, 16);
+            this.label1.Size = new System.Drawing.Size(99, 16);
             this.label1.TabIndex = 8;
             this.label1.Text = "Select Account:";
             // 
@@ -188,7 +188,7 @@ namespace BankSprint1
             this.label3.AutoSize = true;
             this.label3.Location = new System.Drawing.Point(30, 223);
             this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(90, 16);
+            this.label3.Size = new System.Drawing.Size(86, 16);
             this.label3.TabIndex = 10;
             this.label3.Text = "Latest Status:";
             // 
@@ -197,7 +197,7 @@ namespace BankSprint1
             this.label4.AutoSize = true;
             this.label4.Location = new System.Drawing.Point(30, 310);
             this.label4.Name = "label4";
-            this.label4.Size = new System.Drawing.Size(51, 16);
+            this.label4.Size = new System.Drawing.Size(52, 16);
             this.label4.TabIndex = 11;
             this.label4.Text = "History:";
             // 
@@ -225,6 +225,7 @@ namespace BankSprint1
             this.Controls.Add(this.cmbAccounts);
             this.Name = "Form1";
             this.Text = "BankSprint Staff Dashboard";
+            this.Load += new System.EventHandler(this.Form1_Load);
             this.ResumeLayout(false);
             this.PerformLayout();
 

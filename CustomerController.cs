@@ -1,18 +1,38 @@
 ﻿using System;
 using System.Collections.Generic;
+using BankSprint1.Persistence;
+using BankSprint1.Persistence.Models;
 
 namespace BankSprint1
 {
+    /// <summary>
+    /// Handles customer, account, transfer, and persistence mapping operations.
+    /// </summary>
     public class CustomerController
     {
         private readonly List<Customer> customers;
 
+        /// <summary>
+        /// Creates a new customer controller with an empty customer list.
+        /// </summary>
         public CustomerController()
         {
             customers = new List<Customer>();
         }
 
-        // CREATE: Add a new customer
+        /// <summary>
+        /// Checks whether there are any customers currently loaded.
+        /// </summary>
+        /// <returns>True when at least one customer exists; otherwise false.</returns>
+        public bool HasCustomers()
+        {
+            return customers.Count > 0;
+        }
+
+        /// <summary>
+        /// Adds a new customer to the system.
+        /// </summary>
+        /// <param name="customer">Customer object to add.</param>
         public void AddCustomer(Customer customer)
         {
             if (customer == null)
@@ -28,13 +48,20 @@ namespace BankSprint1
             customers.Add(customer);
         }
 
-        // READ: Get all customers
+        /// <summary>
+        /// Returns all customers.
+        /// </summary>
+        /// <returns>A copy of the customer list.</returns>
         public List<Customer> GetAllCustomers()
         {
             return new List<Customer>(customers);
         }
 
-        // READ: Find one customer by number
+        /// <summary>
+        /// Finds one customer by customer number.
+        /// </summary>
+        /// <param name="number">Customer number to search.</param>
+        /// <returns>The customer if found; otherwise null.</returns>
         public Customer GetCustomerByNumber(int number)
         {
             return customers.Find(
@@ -42,6 +69,13 @@ namespace BankSprint1
         }
 
 
+        /// <summary>
+        /// Updates an existing customer's name and contact details.
+        /// </summary>
+        /// <param name="number">Customer number to update.</param>
+        /// <param name="newName">New customer name.</param>
+        /// <param name="newContact">New customer contact details.</param>
+        /// <returns>True if the customer was found and updated; otherwise false.</returns>
         public bool UpdateCustomer(
             int number, string newName, string newContact)
         {
@@ -61,8 +95,11 @@ namespace BankSprint1
             return true;
         }
 
-
-        // DELETE: Remove a customer
+        /// <summary>
+        /// Deletes a customer by customer number.
+        /// </summary>
+        /// <param name="number">Customer number to delete.</param>
+        /// <returns>True if removed; otherwise false.</returns>
         public bool DeleteCustomer(int number)
         {
             Customer customer = GetCustomerByNumber(number);
@@ -75,6 +112,11 @@ namespace BankSprint1
             return customers.Remove(customer);
         }
 
+        /// <summary>
+        /// Gets all accounts for a specific customer.
+        /// </summary>
+        /// <param name="customerNumber">Customer number.</param>
+        /// <returns>A copy of the customer's account list.</returns>
         public List<Account> GetAccountsForCustomer(int customerNumber)
         {
             Customer customer = GetCustomerByNumber(customerNumber);
@@ -86,6 +128,11 @@ namespace BankSprint1
             return new List<Account>(customer.GetAccounts());
         }
 
+        /// <summary>
+        /// Adds an account to a specific customer.
+        /// </summary>
+        /// <param name="customerNumber">Customer number.</param>
+        /// <param name="account">Account to add.</param>
         public void AddAccountToCustomer(int customerNumber, Account account)
         {
             if (account == null)
@@ -107,6 +154,12 @@ namespace BankSprint1
             customer.AddAccount(account);
         }
 
+        /// <summary>
+        /// Deletes an account from a specific customer.
+        /// </summary>
+        /// <param name="customerNumber">Customer number.</param>
+        /// <param name="accountId">Account ID to delete.</param>
+        /// <returns>True if account removed; otherwise false.</returns>
         public bool DeleteAccountFromCustomer(int customerNumber, int accountId)
         {
             Customer customer = GetCustomerByNumber(customerNumber);
@@ -124,6 +177,13 @@ namespace BankSprint1
             return customer.Accounts.Remove(account);
         }
 
+        /// <summary>
+        /// Transfers funds between two accounts owned by the same customer.
+        /// </summary>
+        /// <param name="customerNumber">Customer number.</param>
+        /// <param name="sourceAccountId">Source account ID.</param>
+        /// <param name="targetAccountId">Target account ID.</param>
+        /// <param name="amount">Amount to transfer.</param>
         public void TransferBetweenCustomerAccounts(
             int customerNumber,
             int sourceAccountId,
@@ -133,6 +193,14 @@ namespace BankSprint1
             TransferBetweenCustomerAccounts(customerNumber, sourceAccountId, targetAccountId, amount, null);
         }
 
+        /// <summary>
+        /// Transfers funds between two accounts with an optional staff initiator.
+        /// </summary>
+        /// <param name="customerNumber">Customer number.</param>
+        /// <param name="sourceAccountId">Source account ID.</param>
+        /// <param name="targetAccountId">Target account ID.</param>
+        /// <param name="amount">Amount to transfer.</param>
+        /// <param name="initiatedBy">Optional staff member initiating the transfer.</param>
         public void TransferBetweenCustomerAccounts(
             int customerNumber,
             int sourceAccountId,
@@ -193,10 +261,42 @@ namespace BankSprint1
             }
         }
 
+        /// <summary>
+        /// Checks if a withdrawal reduced the source balance by the expected amount.
+        /// </summary>
+        /// <param name="balanceBefore">Balance before withdrawal.</param>
+        /// <param name="balanceAfter">Balance after withdrawal.</param>
+        /// <param name="amount">Requested withdrawal amount.</param>
+        /// <returns>True if withdrawal amount was effectively applied; otherwise false.</returns>
         private bool WasWithdrawalSuccessful(double balanceBefore, double balanceAfter, double amount)
         {
             double withdrawnAmount = balanceBefore - balanceAfter;
             return withdrawnAmount >= amount - 0.0001;
+        }
+
+        /// <summary>
+        /// Exports current customers into snapshot DTOs for persistence.
+        /// </summary>
+        /// <returns>List of customer snapshots.</returns>
+        public List<CustomerSnapshot> ExportCustomerSnapshots()
+        {
+            return CustomerSnapshotMapper.ToSnapshots(customers);
+        }
+
+        /// <summary>
+        /// Replaces the internal customer list using snapshot DTO input.
+        /// </summary>
+        /// <param name="snapshots">Snapshot data to import.</param>
+        public void ReplaceCustomersFromSnapshots(List<CustomerSnapshot> snapshots)
+        {
+            if (snapshots == null)
+            {
+                throw new BankingException("Snapshot data cannot be null.");
+            }
+
+            List<Customer> mappedCustomers = CustomerSnapshotMapper.ToCustomers(snapshots);
+            customers.Clear();
+            customers.AddRange(mappedCustomers);
         }
     }
 }

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Task 7 - CustomerController XML Documentation Report</title>
+  <style>
+	body { font-family: Arial, Helvetica, sans-serif; margin: 24px; color: #1f2937; line-height: 1.5; }
+	h1, h2 { color: #111827; }
+	.meta { color: #4b5563; margin-bottom: 16px; }
+	table { border-collapse: collapse; width: 100%; margin-top: 12px; }
+	th, td { border: 1px solid #d1d5db; padding: 8px; vertical-align: top; }
+	th { background: #f3f4f6; text-align: left; }
+	code { background: #f9fafb; padding: 1px 4px; border: 1px solid #e5e7eb; border-radius: 3px; }
+	.note { margin-top: 18px; padding: 10px 12px; background: #fffbeb; border: 1px solid #f59e0b; }
+  </style>
+</head>
+<body>
+  <h1>IT7742 Assessment 3 - Task 7</h1>
+  <h2>CustomerController XML Documentation Report</h2>
+  <p class="meta">Project: <code>BankSprint1</code> (net472) | Source inspected: <code>CustomerController.cs</code> and generated <code>bin\Debug\BankSprint1.xml</code></p>
+
+  <h2>Controller Purpose</h2>
+  <p>
+	From generated XML documentation: <em>"Handles customer, account, transfer, and persistence mapping operations."</em>
+	The controller coordinates customer records, account management, intra-customer transfers, and snapshot import/export operations.
+  </p>
+
+  <h2>Public CustomerController Members and XML Coverage</h2>
+  <table>
+	<thead>
+	  <tr>
+		<th>Member</th>
+		<th>Summary</th>
+		<th>Parameters</th>
+		<th>Returns</th>
+	  </tr>
+	</thead>
+	<tbody>
+	  <tr>
+		<td><code>CustomerController()</code></td>
+		<td>Creates a new customer controller with an empty customer list.</td>
+		<td>None</td>
+		<td>Not applicable</td>
+	  </tr>
+	  <tr>
+		<td><code>bool HasCustomers()</code></td>
+		<td>Checks whether there are any customers currently loaded.</td>
+		<td>None</td>
+		<td>True when at least one customer exists; otherwise false.</td>
+	  </tr>
+	  <tr>
+		<td><code>void AddCustomer(Customer customer)</code></td>
+		<td>Adds a new customer to the system.</td>
+		<td><code>customer</code>: Customer object to add.</td>
+		<td>Not applicable</td>
+	  </tr>
+	  <tr>
+		<td><code>List&lt;Customer&gt; GetAllCustomers()</code></td>
+		<td>Returns all customers.</td>
+		<td>None</td>
+		<td>A copy of the customer list.</td>
+	  </tr>
+	  <tr>
+		<td><code>Customer GetCustomerByNumber(int number)</code></td>
+		<td>Finds one customer by customer number.</td>
+		<td><code>number</code>: Customer number to search.</td>
+		<td>The customer if found; otherwise null.</td>
+	  </tr>
+	  <tr>
+		<td><code>bool UpdateCustomer(int number, string newName, string newContact)</code></td>
+		<td>Updates an existing customer's name and contact details.</td>
+		<td>
+		  <code>number</code>: Customer number to update.<br />
+		  <code>newName</code>: New customer name.<br />
+		  <code>newContact</code>: New customer contact details.
+		</td>
+		<td>True if the customer was found and updated; otherwise false.</td>
+	  </tr>
+	  <tr>
+		<td><code>bool DeleteCustomer(int number)</code></td>
+		<td>Deletes a customer by customer number.</td>
+		<td><code>number</code>: Customer number to delete.</td>
+		<td>True if removed; otherwise false.</td>
+	  </tr>
+	  <tr>
+		<td><code>List&lt;Account&gt; GetAccountsForCustomer(int customerNumber)</code></td>
+		<td>Gets all accounts for a specific customer.</td>
+		<td><code>customerNumber</code>: Customer number.</td>
+		<td>A copy of the customer's account list.</td>
+	  </tr>
+	  <tr>
+		<td><code>void AddAccountToCustomer(int customerNumber, Account account)</code></td>
+		<td>Adds an account to a specific customer.</td>
+		<td>
+		  <code>customerNumber</code>: Customer number.<br />
+		  <code>account</code>: Account to add.
+		</td>
+		<td>Not applicable</td>
+	  </tr>
+	  <tr>
+		<td><code>bool DeleteAccountFromCustomer(int customerNumber, int accountId)</code></td>
+		<td>Deletes an account from a specific customer.</td>
+		<td>
+		  <code>customerNumber</code>: Customer number.<br />
+		  <code>accountId</code>: Account ID to delete.
+		</td>
+		<td>True if account removed; otherwise false.</td>
+	  </tr>
+	  <tr>
+		<td><code>void TransferBetweenCustomerAccounts(int customerNumber, int sourceAccountId, int targetAccountId, double amount)</code></td>
+		<td>Transfers funds between two accounts owned by the same customer.</td>
+		<td>
+		  <code>customerNumber</code>: Customer number.<br />
+		  <code>sourceAccountId</code>: Source account ID.<br />
+		  <code>targetAccountId</code>: Target account ID.<br />
+		  <code>amount</code>: Amount to transfer.
+		</td>
+		<td>Not applicable</td>
+	  </tr>
+	  <tr>
+		<td><code>void TransferBetweenCustomerAccounts(int customerNumber, int sourceAccountId, int targetAccountId, double amount, BankStaff initiatedBy)</code></td>
+		<td>Transfers funds between two accounts with an optional staff initiator.</td>
+		<td>
+		  <code>customerNumber</code>: Customer number.<br />
+		  <code>sourceAccountId</code>: Source account ID.<br />
+		  <code>targetAccountId</code>: Target account ID.<br />
+		  <code>amount</code>: Amount to transfer.<br />
+		  <code>initiatedBy</code>: Optional staff member initiating the transfer.
+		</td>
+		<td>Not applicable</td>
+	  </tr>
+	  <tr>
+		<td><code>List&lt;CustomerSnapshot&gt; ExportCustomerSnapshots()</code></td>
+		<td>Exports current customers into snapshot DTOs for persistence.</td>
+		<td>None</td>
+		<td>List of customer snapshots.</td>
+	  </tr>
+	  <tr>
+		<td><code>void ReplaceCustomersFromSnapshots(List&lt;CustomerSnapshot&gt; snapshots)</code></td>
+		<td>Replaces the internal customer list using snapshot DTO input.</td>
+		<td><code>snapshots</code>: Snapshot data to import.</td>
+		<td>Not applicable</td>
+	  </tr>
+	</tbody>
+  </table>
+
+  <div class="note">
+	<strong>Build warning note (CS1591):</strong>
+	The Debug build succeeded with 0 errors and 13 CS1591 warnings. CS1591 indicates missing XML comments for some publicly visible members.
+	This report only documents <code>CustomerController</code> based on generated XML and source inspection; it does not claim that every public type/member across the full project is fully documented.
+  </div>
+</body>
+</html>

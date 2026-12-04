@@ -10,11 +10,17 @@ namespace BankSprint1
         private Customer currentCustomer;
         private List<Account> accountList;
         private Account selectedAccount;
-        private readonly CustomerController customerController =
-    new CustomerController();
+        private readonly CustomerController customerController;
 
         public Form1()
+            : this(new CustomerController())
         {
+        }
+
+        public Form1(CustomerController controller)
+        {
+            this.customerController = controller ?? throw new ArgumentNullException(nameof(controller));
+
             InitializeComponent();
             ApplyBranding();
 
@@ -123,6 +129,24 @@ namespace BankSprint1
 
         private void InitializeBankData()
         {
+            if (!customerController.HasCustomers())
+            {
+                SeedDefaultCustomers();
+            }
+
+            List<Customer> allCustomers = customerController.GetAllCustomers();
+            if (allCustomers.Count > 0)
+            {
+                currentCustomer = allCustomers[0];
+                LoadCustomersIntoDashboard(currentCustomer.CustomerNumber);
+                return;
+            }
+
+            LoadCustomersIntoDashboard(0);
+        }
+
+        private void SeedDefaultCustomers()
+        {
             currentCustomer = new Customer(1001, "John Doe", "john@example.com");
             Customer secondCustomer = new Customer(1002, "Jane Smith", "jane@example.com");
 
@@ -149,8 +173,6 @@ namespace BankSprint1
             omni.RemoveInitialCreatedStatus();
             secondEveryday.RemoveInitialCreatedStatus();
             secondOmni.RemoveInitialCreatedStatus();
-
-            LoadCustomersIntoDashboard(currentCustomer.CustomerNumber);
         }
 
         private void RefreshDashboardCustomerContext()
@@ -366,6 +388,11 @@ namespace BankSprint1
 
             public int CustomerNumber { get; }
             public string Display { get; }
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+
         }
     }
 }

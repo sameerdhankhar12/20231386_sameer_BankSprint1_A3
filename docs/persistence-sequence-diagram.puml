@@ -1,0 +1,104 @@
+@startuml
+' Assessment 3 - JSON Persistence Sequence Diagram (based on current code)
+autonumber
+skinparam sequenceMessageAlign center
+skinparam ParticipantPadding 20
+skinparam BoxPadding 10
+
+actor User
+participant "Program.Main" as Program
+participant "CustomerController" as Controller
+participant "JsonBankDataStore" as DataStore
+participant "CustomerSnapshotMapper" as Mapper
+participant "File System\n(Data/bank-data.json)" as FileSystem
+participant "Form1" as Form1
+participant "MessageBox" as MessageBox
+
+== LOAD PROCESS (Application Startup) ==
+
+User -> Program : Start application
+Program -> Controller : new CustomerController()
+Program -> DataStore : new JsonBankDataStore(GetDefaultDataFilePath())
+Program -> DataStore : LoadCustomers()
+
+alt JSON file exists and is valid
+  DataStore -> FileSystem : ReadAllText(bank-data.json)
+  FileSystem --> DataStore : JSON text
+  DataStore -> DataStore : DeserializeObject<List<CustomerSnapshot>>()
+  DataStore --> Program : BankDataLoadResult(Status=Success, Customers)
+
+  Program -> Controller : ReplaceCustomersFromSnapshots(Customers)
+  Controller -> Mapper : ToCustomers(snapshots)
+  Mapper -> Mapper : Create Customer + concrete Account subclasses\n(Everyday/Investment/Omni)
+  Mapper --> Controller : List<Customer>
+  Controller -> Controller : customers.Clear(); AddRange(mapped)
+
+else JSON file is missing
+  DataStore -> FileSystem : Exists(bank-data.json)?
+  FileSystem --> DataStore : false
+  DataStore --> Program : BankDataLoadResult(Status=MissingFile, Customers=empty)
+
+else JSON file is corrupted (JsonException)
+  DataStore -> FileSystem : ReadAllText(bank-data.json)
+  FileSystem --> DataStore : invalid JSON text
+  DataStore -> DataStore : DeserializeObject(...) throws JsonException
+  DataStore -> FileSystem : Copy(file, *.corrupt.yyyymmddHHMMss.bak)
+  DataStore -> FileSystem : Delete(original) (best effort)
+  DataStore --> Program : BankDataLoadResult(Status=CorruptedFileRecovered, Customers=empty, BackupPath)
+
+  Program -> Controller : ReplaceCustomersFromSnapshots(empty)
+  Controller -> Mapper : ToCustomers(empty)
+  Mapper --> Controller : empty List<Customer>
+  Controller -> Controller : customers.Clear(); AddRange(empty)
+
+  Program -> MessageBox : Show("Data Recovery" warning + backup path)
+
+else load failed for other exception
+  DataStore -> DataStore : catch Exception
+  DataStore --> Program : BankDataLoadResult(Status=Failed, Customers=empty, Message)
+  Program -> Program : allowAutoSave = false
+  Program -> MessageBox : Show("Load Error" + message)
+end
+
+opt ReplaceCustomersFromSnapshots throws during mapping/replace
+  Program -> Program : allowAutoSave = false
+  Program -> MessageBox : Show("Load Error" + exception)
+end
+
+Program -> Program : Register Application.ApplicationExit handler
+Program -> Form1 : Application.Run(new Form1(controller))
+
+note right of Form1
+Form1 uses injected CustomerController.
+If controller has no customers,
+Form1 seeds default customers in InitializeBankData().
+If customers were loaded, dashboard shows loaded data.
+end note
+
+== SAVE PROCESS (Application Exit) ==
+
+User -> Form1 : Close application
+Form1 -> Program : ApplicationExit event
+
+alt allowAutoSave == true
+  Program -> Controller : ExportCustomerSnapshots()
+  Controller -> Mapper : ToSnapshots(customers)
+  Mapper -> Mapper : Map Customer + Account subclasses\nto CustomerSnapshot/AccountSnapshot
+  Mapper --> Controller : List<CustomerSnapshot>
+  Controller --> Program : snapshots
+
+  Program -> DataStore : SaveCustomers(snapshots)
+  DataStore -> DataStore : SerializeObject(snapshots)
+  DataStore -> FileSystem : WriteAllText(bank-data.json.tmp)
+  DataStore -> FileSystem : Delete(bank-data.json) if exists
+  DataStore -> FileSystem : Move(bank-data.json.tmp -> bank-data.json)
+
+else allowAutoSave == false
+  Program -> Program : Skip save to avoid unsafe overwrite
+end
+
+opt Save throws exception
+  Program -> MessageBox : Show("Save Error" + exception)
+end
+
+@enduml
